@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1960,6 +1960,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCPI CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/scpi_extract/" class="md-nav__link">
         
   
@@ -2479,10 +2507,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_29" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_30" >
         
           
-          <label class="md-nav__link" for="__nav_7_29" id="__nav_7_29_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_30" id="__nav_7_30_label" tabindex="0">
             
   
   
@@ -2500,8 +2528,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_29_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_29">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_30_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_30">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -7531,6 +7559,18 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 </ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li>
+<p><strong><code>scpi</code> command-line tool.</strong> One entry point (<code>scpi = "scpi_control.cli:main"</code>,
+  also <code>python -m scpi_control</code>) with subcommands <code>demo</code> (mock scope with a
+  synthesized signal, prints Vpp/frequency and an ASCII plot, optional
+  <code>-o</code> to save a capture or PNG plot), <code>discover</code> (LAN scan, wraps
+  <code>scpi_control.server.discovery</code>), <code>idn &lt;host&gt;</code>, <code>screenshot &lt;host&gt;</code> (PNG
+  via Pillow, or raw BMP) and <code>capture &lt;host&gt; --channels 1,2 -o out.npz|csv</code>.
+  Host-taking commands accept <code>--mock</code>. Errors print <code>error: ...</code> to stderr
+  with a nonzero exit status (2 for bad arguments, 1 for runtime failures)
+  and never a traceback. Heavy imports are lazy, so the CLI works without
+  the optional extras.</p>
+</li>
 <li>
 <p><strong><code>Trigger.source</code> warns instead of silently coercing known-bad trigger
   sources.</strong> <code>ModelCapability</code> gains two fields --
