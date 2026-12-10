@@ -117,15 +117,33 @@ nmap -p 5024 192.168.1.0/24
 # 5024/tcp open  scpi-raw
 ```
 
-**Using Siglent Discovery Tool:**
+### Connecting Without Knowing the IP
+
+`discover_and_connect()` scans for you (your local /24 by default; port 5025)
+and returns a connected instrument. It only scans when you call it:
 
 ```python
-from scpi_control.discovery import find_oscilloscopes
+from scpi_control import Oscilloscope
 
-# Scan network for Siglent devices
-scopes = find_oscilloscopes()
-for scope in scopes:
-    print(f"Found: {scope.model} at {scope.ip_address}")
+scope = Oscilloscope.discover_and_connect()
+# or: Oscilloscope.discover_and_connect(cidr="10.0.0.0/24", scan_timeout=1.0)
+print(scope.identify())
+scope.disconnect()
+```
+
+If nothing answers, `InstrumentNotFoundError` says what was scanned and how to
+pass the address yourself. If several scopes answer, `AmbiguousInstrumentError`
+lists each address and IDN; choose with `model="SDS824"` (case-insensitive
+substring) or `index=0`. `PowerSupply`, `FunctionGenerator` and `DataLogger`
+have the same classmethod.
+
+To see everything on the network without connecting:
+
+```python
+from scpi_control.discovery import discover
+
+for found in discover(cidr="192.168.1.0/24"):
+    print(found["address"], found["idn"])
 ```
 
 **Manual Check:**

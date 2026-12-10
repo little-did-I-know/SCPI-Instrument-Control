@@ -231,7 +231,7 @@ class InstrumentSession:
             # TBS1052B, any unlisted Siglent) land there via the generic/legacy
             # dialect fallback. Only a *positive* identification as some other
             # kind is a mismatch; an unrecognised model is not.
-            detected = classify(self.model)
+            detected = classify(self.model, self.idn.split(",")[0])
             if detected not in ("unknown", self.kind):
                 raise SessionError("connected instrument is a {0}, not a {1}".format(detected, self.kind))
         self.state = "connected"

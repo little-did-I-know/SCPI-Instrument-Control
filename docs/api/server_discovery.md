@@ -2,7 +2,7 @@
 
 LAN instrument discovery
 
-::: scpi_control.server.discovery
+::: scpi_control.discovery
     options:
       show_root_heading: false
       show_source: true

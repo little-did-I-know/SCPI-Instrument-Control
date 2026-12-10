@@ -15,6 +15,30 @@ class SiglentConnectionError(SiglentError):
     pass
 
 
+class InstrumentNotFoundError(SiglentConnectionError):
+    """Raised when LAN discovery finds no instrument of the requested kind.
+
+    `scanned` describes what was scanned; `found` lists the (non-matching)
+    instruments that did answer.
+    """
+
+    def __init__(self, message="", *, scanned=None, found=None):
+        self.scanned = scanned
+        self.found = list(found) if found is not None else []
+        super().__init__(message)
+
+
+class AmbiguousInstrumentError(SiglentError):
+    """Raised when LAN discovery finds several matching instruments and no selector was given.
+
+    `candidates` holds the discovery entries (each has `address` and `idn`).
+    """
+
+    def __init__(self, message="", *, candidates=None):
+        self.candidates = list(candidates) if candidates is not None else []
+        super().__init__(message)
+
+
 class SiglentTimeoutError(SiglentError):
     """Raised when a command times out."""
 

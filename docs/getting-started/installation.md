@@ -215,6 +215,8 @@ Siglent Technologies,SDS824X HD,SDSMMDD1XXXXX,8.2.5.1.37R9
 2. Note the IP address shown (e.g., 192.168.1.100)
 3. Ensure the oscilloscope and your computer are on the same network
 
+Don't know the address? `Oscilloscope.discover_and_connect()` scans the local network and connects to the one scope it finds.
+
 ### Testing Connection
 
 Ping the oscilloscope to verify network connectivity:

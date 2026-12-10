@@ -55,7 +55,8 @@ Here's a simple script to connect and capture a waveform:
 ```python
 from scpi_control import Oscilloscope
 
-# Connect to oscilloscope (replace with your IP)
+# Connect to oscilloscope (replace with your IP, or use
+# Oscilloscope.discover_and_connect() to find it on the LAN)
 scope = Oscilloscope('192.168.1.100')
 scope.connect()
 
