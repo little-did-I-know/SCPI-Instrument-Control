@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.4.0] - 2026-12-12
+
 ### Removed
 
 - Stray `test_report.pdf` removed from the repository root and added to
