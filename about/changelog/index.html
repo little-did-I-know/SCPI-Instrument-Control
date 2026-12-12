@@ -7572,6 +7572,25 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
   the optional extras.</p>
 </li>
 <li>
+<p><strong>Connect without knowing the IP: <code>discover_and_connect()</code>.</strong>
+  <code>Oscilloscope</code>, <code>PowerSupply</code>, <code>FunctionGenerator</code> and <code>DataLogger</code> gain a
+  <code>discover_and_connect(cidr=None, *, model=None, index=None, port=5025,
+  scan_timeout=None, **constructor_kwargs)</code> classmethod that scans the LAN
+  (local /24 by default) and returns a connected instance. Exactly one match
+  connects; none raises the new <code>InstrumentNotFoundError</code> (a
+  <code>SiglentConnectionError</code>) naming what was scanned and how to pass a host;
+  several raise the new <code>AmbiguousInstrumentError</code> listing each address and
+  IDN unless <code>model=</code> (case-insensitive substring) or <code>index=</code> picks one.
+  Nothing scans implicitly -- constructors and <code>connect()</code> never touch the
+  network. The discovery arguments (<code>cidr</code>, <code>model</code>, <code>index</code>, <code>port</code>,
+  <code>scan_timeout</code>) are validated before any packet is sent. The discovery code
+  moved from <code>scpi_control/server/discovery.py</code> to the core
+  <code>scpi_control/discovery.py</code> (no optional extras needed); the old import path
+  remains as an alias of the same module. Discovery now also recognises the
+  registered Keysight DAQ models and LeCroy and Tektronix oscilloscopes, which
+  it (and the web gateway's discover list) previously reported as unknown.</p>
+</li>
+<li>
 <p><strong><code>Trigger.source</code> warns instead of silently coercing known-bad trigger
   sources.</strong> <code>ModelCapability</code> gains two fields --
   <code>unreliable_trigger_sources: FrozenSet[str]</code> and

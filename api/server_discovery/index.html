@@ -2696,10 +2696,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#scpi_control.server.discovery" class="md-nav__link">
+  <a href="#scpi_control.discovery" class="md-nav__link">
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;discovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scpi_control.discovery.classify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;classify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scpi_control.discovery.find_instrument" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;find_instrument
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scpi_control.discovery.discover_and_connect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;discover_and_connect
       
     </span>
   </a>
@@ -3562,10 +3595,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#scpi_control.server.discovery" class="md-nav__link">
+  <a href="#scpi_control.discovery" class="md-nav__link">
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;discovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scpi_control.discovery.classify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;classify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scpi_control.discovery.find_instrument" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;find_instrument
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scpi_control.discovery.discover_and_connect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;discover_and_connect
       
     </span>
   </a>
@@ -3600,12 +3666,13 @@
 
 
 
-<a id="scpi_control.server.discovery"></a>
+<a id="scpi_control.discovery"></a>
     <div class="doc doc-contents first">
 
         <p>LAN discovery of SCPI instruments: TCP port scan + *IDN? probe.</p>
-<p>FastAPI-free (stdlib + scpi_control only; Python 3.8-clean), mirroring
-sessions.py. The scan runs on the caller's thread; instrument session worker
+<p>Core module (stdlib + scpi_control only; no optional extras), used by both the
+gateway (as <code>scpi_control.server.discovery</code>, an alias) and the
+<code>discover_and_connect</code> classmethods. Nothing here runs unless called. The scan runs on the caller's thread; instrument session worker
 threads are never involved. Callers must pass already-held addresses in
 <code>skip</code> — Siglent raw sockets allow one client, so probing a live session's
 instrument could disturb it.</p>
@@ -3629,6 +3696,232 @@ instrument could disturb it.</p>
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="scpi_control.discovery.classify" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">classify</span>
+
+
+<a href="#scpi_control.discovery.classify" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">classify</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">manufacturer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return "scope", "psu", "awg", "daq" or "unknown" for an *IDN? model.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>scpi_control/discovery.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-47">47</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-48">48</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#scpi_control.discovery.classify--source--__codelineno-0-52">52</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="scpi_control.discovery.classify--source--__span-0-37"><a id="scpi_control.discovery.classify--source--__codelineno-0-37" name="scpi_control.discovery.classify--source--__codelineno-0-37"></a><span class="k">def</span><span class="w"> </span><span class="nf">classify</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">manufacturer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-38"><a id="scpi_control.discovery.classify--source--__codelineno-0-38" name="scpi_control.discovery.classify--source--__codelineno-0-38"></a><span class="w">    </span><span class="sd">"""Return "scope", "psu", "awg", "daq" or "unknown" for an *IDN? model."""</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-39"><a id="scpi_control.discovery.classify--source--__codelineno-0-39" name="scpi_control.discovery.classify--source--__codelineno-0-39"></a>    <span class="n">upper</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-40"><a id="scpi_control.discovery.classify--source--__codelineno-0-40" name="scpi_control.discovery.classify--source--__codelineno-0-40"></a>    <span class="n">vendor</span> <span class="o">=</span> <span class="n">manufacturer</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-41"><a id="scpi_control.discovery.classify--source--__codelineno-0-41" name="scpi_control.discovery.classify--source--__codelineno-0-41"></a>    <span class="k">if</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">MODEL_REGISTRY</span> <span class="ow">or</span> <span class="n">upper</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"SDS"</span><span class="p">):</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-42"><a id="scpi_control.discovery.classify--source--__codelineno-0-42" name="scpi_control.discovery.classify--source--__codelineno-0-42"></a>        <span class="k">return</span> <span class="s2">"scope"</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-43"><a id="scpi_control.discovery.classify--source--__codelineno-0-43" name="scpi_control.discovery.classify--source--__codelineno-0-43"></a>    <span class="k">if</span> <span class="n">_normalize</span><span class="p">(</span><span class="n">model</span><span class="p">)</span> <span class="ow">in</span> <span class="p">{</span><span class="n">_normalize</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">DAQ_MODEL_REGISTRY</span><span class="p">}:</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-44"><a id="scpi_control.discovery.classify--source--__codelineno-0-44" name="scpi_control.discovery.classify--source--__codelineno-0-44"></a>        <span class="k">return</span> <span class="s2">"daq"</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-45"><a id="scpi_control.discovery.classify--source--__codelineno-0-45" name="scpi_control.discovery.classify--source--__codelineno-0-45"></a>    <span class="k">if</span> <span class="s2">"TEKTRONIX"</span> <span class="ow">in</span> <span class="n">vendor</span> <span class="ow">and</span> <span class="n">upper</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">_TEK_SCOPE_PREFIXES</span><span class="p">):</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-46"><a id="scpi_control.discovery.classify--source--__codelineno-0-46" name="scpi_control.discovery.classify--source--__codelineno-0-46"></a>        <span class="k">return</span> <span class="s2">"scope"</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-47"><a id="scpi_control.discovery.classify--source--__codelineno-0-47" name="scpi_control.discovery.classify--source--__codelineno-0-47"></a>    <span class="k">if</span> <span class="s2">"LECROY"</span> <span class="ow">in</span> <span class="n">vendor</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">upper</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">_LECROY_NON_SCOPE_PREFIXES</span><span class="p">):</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-48"><a id="scpi_control.discovery.classify--source--__codelineno-0-48" name="scpi_control.discovery.classify--source--__codelineno-0-48"></a>        <span class="k">return</span> <span class="s2">"scope"</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-49"><a id="scpi_control.discovery.classify--source--__codelineno-0-49" name="scpi_control.discovery.classify--source--__codelineno-0-49"></a>    <span class="k">for</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">_KIND_PREFIXES</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-50"><a id="scpi_control.discovery.classify--source--__codelineno-0-50" name="scpi_control.discovery.classify--source--__codelineno-0-50"></a>        <span class="k">if</span> <span class="n">upper</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">):</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-51"><a id="scpi_control.discovery.classify--source--__codelineno-0-51" name="scpi_control.discovery.classify--source--__codelineno-0-51"></a>            <span class="k">return</span> <span class="n">kind</span>
+</span><span id="scpi_control.discovery.classify--source--__span-0-52"><a id="scpi_control.discovery.classify--source--__codelineno-0-52" name="scpi_control.discovery.classify--source--__codelineno-0-52"></a>    <span class="k">return</span> <span class="s2">"unknown"</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="scpi_control.discovery.find_instrument" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">find_instrument</span>
+
+
+<a href="#scpi_control.discovery.find_instrument" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">find_instrument</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cidr</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">SCPI_PORT</span><span class="p">,</span> <span class="n">scan_timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">discover_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Scan the LAN and return the single discovery entry of <code>kind</code> that matches.</p>
+<p>Scans only when called. <code>model</code> is a case-insensitive substring of the
+model or IDN; <code>index</code> picks from the (model-filtered) candidates in
+discovery order. Raises InstrumentNotFoundError for no match and
+AmbiguousInstrumentError when several match and no selector settles it.
+<code>discover_fn</code> replaces the scan (tests).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>scpi_control/discovery.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-185">185</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-186">186</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-187">187</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-188">188</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-189">189</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-190">190</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-191">191</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-192">192</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-193">193</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-198">198</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-199">199</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-200">200</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-204">204</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-205">205</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-206">206</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-207">207</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-208">208</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-209">209</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-210">210</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-211">211</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-212">212</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-213">213</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-214">214</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-215">215</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-216">216</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-217">217</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-218">218</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-219">219</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-220">220</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-221">221</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-222">222</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-223">223</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-224">224</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-225">225</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-226">226</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-227">227</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-228">228</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-229">229</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-230">230</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-231">231</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-232">232</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-233">233</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-234">234</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-235">235</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-236">236</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-237">237</a></span>
+<span class="normal"><a href="#scpi_control.discovery.find_instrument--source--__codelineno-0-238">238</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="scpi_control.discovery.find_instrument--source--__span-0-185"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-185" name="scpi_control.discovery.find_instrument--source--__codelineno-0-185"></a><span class="k">def</span><span class="w"> </span><span class="nf">find_instrument</span><span class="p">(</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-186"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-186" name="scpi_control.discovery.find_instrument--source--__codelineno-0-186"></a>    <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-187"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-187" name="scpi_control.discovery.find_instrument--source--__codelineno-0-187"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-188"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-188" name="scpi_control.discovery.find_instrument--source--__codelineno-0-188"></a>    <span class="n">cidr</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-189"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-189" name="scpi_control.discovery.find_instrument--source--__codelineno-0-189"></a>    <span class="n">model</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-190"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-190" name="scpi_control.discovery.find_instrument--source--__codelineno-0-190"></a>    <span class="n">index</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-191"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-191" name="scpi_control.discovery.find_instrument--source--__codelineno-0-191"></a>    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">SCPI_PORT</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-192"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-192" name="scpi_control.discovery.find_instrument--source--__codelineno-0-192"></a>    <span class="n">scan_timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-193"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-193" name="scpi_control.discovery.find_instrument--source--__codelineno-0-193"></a>    <span class="n">discover_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-194"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-194" name="scpi_control.discovery.find_instrument--source--__codelineno-0-194"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-195"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-195" name="scpi_control.discovery.find_instrument--source--__codelineno-0-195"></a><span class="w">    </span><span class="sd">"""Scan the LAN and return the single discovery entry of `kind` that matches.</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-196"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-196" name="scpi_control.discovery.find_instrument--source--__codelineno-0-196"></a>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-197"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-197" name="scpi_control.discovery.find_instrument--source--__codelineno-0-197"></a><span class="sd">    Scans only when called. `model` is a case-insensitive substring of the</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-198"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-198" name="scpi_control.discovery.find_instrument--source--__codelineno-0-198"></a><span class="sd">    model or IDN; `index` picks from the (model-filtered) candidates in</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-199"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-199" name="scpi_control.discovery.find_instrument--source--__codelineno-0-199"></a><span class="sd">    discovery order. Raises InstrumentNotFoundError for no match and</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-200"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-200" name="scpi_control.discovery.find_instrument--source--__codelineno-0-200"></a><span class="sd">    AmbiguousInstrumentError when several match and no selector settles it.</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-201"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-201" name="scpi_control.discovery.find_instrument--source--__codelineno-0-201"></a><span class="sd">    `discover_fn` replaces the scan (tests).</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-202"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-202" name="scpi_control.discovery.find_instrument--source--__codelineno-0-202"></a><span class="sd">    """</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-203"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-203" name="scpi_control.discovery.find_instrument--source--__codelineno-0-203"></a>    <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_KIND_LABELS</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-204"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-204" name="scpi_control.discovery.find_instrument--source--__codelineno-0-204"></a>        <span class="k">raise</span> <span class="n">InvalidParameterError</span><span class="p">(</span><span class="s2">"unknown instrument kind: </span><span class="si">{0!r}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">kind</span><span class="p">))</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-205"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-205" name="scpi_control.discovery.find_instrument--source--__codelineno-0-205"></a>    <span class="n">_validate_selection</span><span class="p">(</span><span class="n">cidr</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">port</span><span class="p">,</span> <span class="n">scan_timeout</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-206"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-206" name="scpi_control.discovery.find_instrument--source--__codelineno-0-206"></a>    <span class="n">noun</span><span class="p">,</span> <span class="n">cls_name</span> <span class="o">=</span> <span class="n">_KIND_LABELS</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-207"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-207" name="scpi_control.discovery.find_instrument--source--__codelineno-0-207"></a>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-208"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-208" name="scpi_control.discovery.find_instrument--source--__codelineno-0-208"></a>    <span class="n">kwargs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"cidr"</span><span class="p">:</span> <span class="n">cidr</span><span class="p">,</span> <span class="s2">"port"</span><span class="p">:</span> <span class="n">port</span><span class="p">}</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-209"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-209" name="scpi_control.discovery.find_instrument--source--__codelineno-0-209"></a>    <span class="k">if</span> <span class="n">scan_timeout</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-210"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-210" name="scpi_control.discovery.find_instrument--source--__codelineno-0-210"></a>        <span class="n">kwargs</span><span class="p">[</span><span class="s2">"connect_timeout"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">scan_timeout</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-211"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-211" name="scpi_control.discovery.find_instrument--source--__codelineno-0-211"></a>        <span class="n">kwargs</span><span class="p">[</span><span class="s2">"probe_timeout"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">scan_timeout</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-212"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-212" name="scpi_control.discovery.find_instrument--source--__codelineno-0-212"></a>    <span class="n">entries</span> <span class="o">=</span> <span class="p">(</span><span class="n">discover_fn</span> <span class="k">if</span> <span class="n">discover_fn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">discover</span><span class="p">)(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-213"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-213" name="scpi_control.discovery.find_instrument--source--__codelineno-0-213"></a>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-214"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-214" name="scpi_control.discovery.find_instrument--source--__codelineno-0-214"></a>    <span class="n">scanned</span> <span class="o">=</span> <span class="s2">"</span><span class="si">{0}</span><span class="s2"> on port </span><span class="si">{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cidr</span> <span class="k">if</span> <span class="n">cidr</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"the local /24 network"</span><span class="p">,</span> <span class="n">port</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-215"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-215" name="scpi_control.discovery.find_instrument--source--__codelineno-0-215"></a>    <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">entries</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span> <span class="o">==</span> <span class="n">kind</span><span class="p">]</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-216"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-216" name="scpi_control.discovery.find_instrument--source--__codelineno-0-216"></a>    <span class="n">others</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">entries</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">kind</span><span class="p">]</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-217"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-217" name="scpi_control.discovery.find_instrument--source--__codelineno-0-217"></a>    <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-218"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-218" name="scpi_control.discovery.find_instrument--source--__codelineno-0-218"></a>        <span class="n">needle</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-219"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-219" name="scpi_control.discovery.find_instrument--source--__codelineno-0-219"></a>        <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">candidates</span> <span class="k">if</span> <span class="n">needle</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="s2">"model"</span><span class="p">])</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">or</span> <span class="n">needle</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="s2">"idn"</span><span class="p">])</span><span class="o">.</span><span class="n">lower</span><span class="p">()]</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-220"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-220" name="scpi_control.discovery.find_instrument--source--__codelineno-0-220"></a>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-221"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-221" name="scpi_control.discovery.find_instrument--source--__codelineno-0-221"></a>    <span class="n">hint</span> <span class="o">=</span> <span class="s2">"Pass the address explicitly, e.g. </span><span class="si">{0}</span><span class="s2">('192.168.1.100'), or widen the scan with cidr=."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cls_name</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-222"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-222" name="scpi_control.discovery.find_instrument--source--__codelineno-0-222"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-223"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-223" name="scpi_control.discovery.find_instrument--source--__codelineno-0-223"></a>        <span class="n">wanted</span> <span class="o">=</span> <span class="s2">"</span><span class="si">{0}{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">noun</span><span class="p">,</span> <span class="s2">" matching model=</span><span class="si">{0!r}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">model</span><span class="p">)</span> <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-224"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-224" name="scpi_control.discovery.find_instrument--source--__codelineno-0-224"></a>        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"No </span><span class="si">{0}</span><span class="s2"> found. Scanned </span><span class="si">{1}</span><span class="s2">."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">wanted</span><span class="p">,</span> <span class="n">scanned</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-225"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-225" name="scpi_control.discovery.find_instrument--source--__codelineno-0-225"></a>        <span class="k">if</span> <span class="n">others</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-226"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-226" name="scpi_control.discovery.find_instrument--source--__codelineno-0-226"></a>            <span class="n">msg</span> <span class="o">+=</span> <span class="s2">" Other instruments that answered: </span><span class="si">{0}</span><span class="s2">."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">_describe</span><span class="p">(</span><span class="n">others</span><span class="p">))</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-227"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-227" name="scpi_control.discovery.find_instrument--source--__codelineno-0-227"></a>        <span class="k">raise</span> <span class="n">InstrumentNotFoundError</span><span class="p">(</span><span class="n">msg</span> <span class="o">+</span> <span class="s2">" "</span> <span class="o">+</span> <span class="n">hint</span><span class="p">,</span> <span class="n">scanned</span><span class="o">=</span><span class="n">scanned</span><span class="p">,</span> <span class="n">found</span><span class="o">=</span><span class="n">others</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-228"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-228" name="scpi_control.discovery.find_instrument--source--__codelineno-0-228"></a>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-229"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-229" name="scpi_control.discovery.find_instrument--source--__codelineno-0-229"></a>    <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-230"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-230" name="scpi_control.discovery.find_instrument--source--__codelineno-0-230"></a>        <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">):</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-231"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-231" name="scpi_control.discovery.find_instrument--source--__codelineno-0-231"></a>            <span class="k">raise</span> <span class="n">InvalidParameterError</span><span class="p">(</span><span class="s2">"index </span><span class="si">{0}</span><span class="s2"> out of range: </span><span class="si">{1}</span><span class="s2"> </span><span class="si">{2}</span><span class="s2">(s) found: </span><span class="si">{3}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">),</span> <span class="n">noun</span><span class="p">,</span> <span class="n">_describe</span><span class="p">(</span><span class="n">candidates</span><span class="p">)))</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-232"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-232" name="scpi_control.discovery.find_instrument--source--__codelineno-0-232"></a>        <span class="k">return</span> <span class="n">candidates</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-233"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-233" name="scpi_control.discovery.find_instrument--source--__codelineno-0-233"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-234"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-234" name="scpi_control.discovery.find_instrument--source--__codelineno-0-234"></a>        <span class="k">raise</span> <span class="n">AmbiguousInstrumentError</span><span class="p">(</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-235"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-235" name="scpi_control.discovery.find_instrument--source--__codelineno-0-235"></a>            <span class="s2">"</span><span class="si">{0}</span><span class="s2"> </span><span class="si">{1}</span><span class="s2">(s) found: </span><span class="si">{2}</span><span class="s2">. Select one with model='&lt;substring&gt;' or index=&lt;n&gt; (0-based, in this order), or pass the address explicitly."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">),</span> <span class="n">noun</span><span class="p">,</span> <span class="n">_describe</span><span class="p">(</span><span class="n">candidates</span><span class="p">)),</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-236"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-236" name="scpi_control.discovery.find_instrument--source--__codelineno-0-236"></a>            <span class="n">candidates</span><span class="o">=</span><span class="n">candidates</span><span class="p">,</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-237"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-237" name="scpi_control.discovery.find_instrument--source--__codelineno-0-237"></a>        <span class="p">)</span>
+</span><span id="scpi_control.discovery.find_instrument--source--__span-0-238"><a id="scpi_control.discovery.find_instrument--source--__codelineno-0-238" name="scpi_control.discovery.find_instrument--source--__codelineno-0-238"></a>    <span class="k">return</span> <span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="scpi_control.discovery.discover_and_connect" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">discover_and_connect</span>
+
+
+<a href="#scpi_control.discovery.discover_and_connect" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">discover_and_connect</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cidr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">SCPI_PORT</span><span class="p">,</span> <span class="n">scan_timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">discover_fn</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">init_kwargs</span><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Shared body of the <code>discover_and_connect</code> classmethods.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>scpi_control/discovery.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#scpi_control.discovery.discover_and_connect--source--__codelineno-0-241">241</a></span>
+<span class="normal"><a href="#scpi_control.discovery.discover_and_connect--source--__codelineno-0-242">242</a></span>
+<span class="normal"><a href="#scpi_control.discovery.discover_and_connect--source--__codelineno-0-243">243</a></span>
+<span class="normal"><a href="#scpi_control.discovery.discover_and_connect--source--__codelineno-0-244">244</a></span>
+<span class="normal"><a href="#scpi_control.discovery.discover_and_connect--source--__codelineno-0-245">245</a></span>
+<span class="normal"><a href="#scpi_control.discovery.discover_and_connect--source--__codelineno-0-246">246</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="scpi_control.discovery.discover_and_connect--source--__span-0-241"><a id="scpi_control.discovery.discover_and_connect--source--__codelineno-0-241" name="scpi_control.discovery.discover_and_connect--source--__codelineno-0-241"></a><span class="k">def</span><span class="w"> </span><span class="nf">discover_and_connect</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cidr</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">SCPI_PORT</span><span class="p">,</span> <span class="n">scan_timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">discover_fn</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">init_kwargs</span><span class="p">):</span>
+</span><span id="scpi_control.discovery.discover_and_connect--source--__span-0-242"><a id="scpi_control.discovery.discover_and_connect--source--__codelineno-0-242" name="scpi_control.discovery.discover_and_connect--source--__codelineno-0-242"></a><span class="w">    </span><span class="sd">"""Shared body of the ``discover_and_connect`` classmethods."""</span>
+</span><span id="scpi_control.discovery.discover_and_connect--source--__span-0-243"><a id="scpi_control.discovery.discover_and_connect--source--__codelineno-0-243" name="scpi_control.discovery.discover_and_connect--source--__codelineno-0-243"></a>    <span class="n">entry</span> <span class="o">=</span> <span class="n">find_instrument</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">cidr</span><span class="o">=</span><span class="n">cidr</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">,</span> <span class="n">scan_timeout</span><span class="o">=</span><span class="n">scan_timeout</span><span class="p">,</span> <span class="n">discover_fn</span><span class="o">=</span><span class="n">discover_fn</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.discover_and_connect--source--__span-0-244"><a id="scpi_control.discovery.discover_and_connect--source--__codelineno-0-244" name="scpi_control.discovery.discover_and_connect--source--__codelineno-0-244"></a>    <span class="n">instrument</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"address"</span><span class="p">]),</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">,</span> <span class="o">**</span><span class="n">init_kwargs</span><span class="p">)</span>
+</span><span id="scpi_control.discovery.discover_and_connect--source--__span-0-245"><a id="scpi_control.discovery.discover_and_connect--source--__codelineno-0-245" name="scpi_control.discovery.discover_and_connect--source--__codelineno-0-245"></a>    <span class="n">instrument</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+</span><span id="scpi_control.discovery.discover_and_connect--source--__span-0-246"><a id="scpi_control.discovery.discover_and_connect--source--__codelineno-0-246" name="scpi_control.discovery.discover_and_connect--source--__codelineno-0-246"></a>    <span class="k">return</span> <span class="n">instrument</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
 
 
 
