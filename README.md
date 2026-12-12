@@ -18,7 +18,7 @@
 **Drive your whole bench from Python.** Oscilloscopes, function generators, power
 supplies, and DAQ units — one API, over LAN, USB, GPIB, or serial.
 
-Point it at an IP address and it identifies the instrument, picks the right SCPI
+Point it at an IP address (or let it find the scope for you) and it identifies the instrument, picks the right SCPI
 dialect, and gets out of your way. Or point it at nothing at all: the built-in
 mock synthesizes real waveforms so you can write and test the entire acquisition
 pipeline with an empty bench.
@@ -307,6 +307,10 @@ from scpi_control import Oscilloscope
 
 scope = Oscilloscope("192.168.1.100")   # dialect auto-detected from *IDN?
 scope.connect()
+
+# Don't know the IP? Scan the local /24 for it (only when you call this):
+#   scope = Oscilloscope.discover_and_connect()
+# Several scopes? Pick one: model="824X" or index=0.  Other subnet: cidr="10.0.0.0/24".
 
 scope.channel1.enable()
 scope.channel1.voltage_scale = 1.0      # V/div

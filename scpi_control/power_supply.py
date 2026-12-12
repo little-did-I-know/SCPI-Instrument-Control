@@ -20,7 +20,7 @@ Feedback:
 """
 
 import logging
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, List, Optional, Union
 
 from scpi_control import exceptions
 from scpi_control.connection import BaseConnection, SocketConnection
@@ -97,6 +97,38 @@ class PowerSupply:
 
         # Outputs will be created dynamically based on model capability
         # After connection, outputs will be available as self.output1, self.output2, etc.
+
+    @classmethod
+    def discover_and_connect(
+        cls,
+        cidr: Optional[str] = None,
+        *,
+        model: Optional[str] = None,
+        index: Optional[int] = None,
+        port: int = 5025,
+        scan_timeout: Optional[float] = None,
+        discover_fn: Optional[Callable[..., List[Dict[str, Any]]]] = None,
+        **kwargs: Any,
+    ) -> "PowerSupply":
+        """Find a power supply on the LAN and return it connected -- no IP needed.
+
+        Scans only when this is called (never from the constructor). Exactly one
+        match connects; none raises InstrumentNotFoundError; several raise
+        AmbiguousInstrumentError unless `model` (substring of model/IDN) or
+        `index` (0-based, discovery order) picks one.
+
+        Args:
+            cidr: Range to scan, e.g. "192.168.1.0/24" (default: your local /24; max /22)
+            model: Case-insensitive substring selecting among several
+            index: 0-based pick among the matches
+            port: SCPI TCP port to probe and connect on
+            scan_timeout: Per-host seconds for the scan (default 0.4 connect / 1.0 probe)
+            discover_fn: Replacement for the scan (testing)
+            **kwargs: Passed to the constructor (e.g. timeout=)
+        """
+        from scpi_control.discovery import discover_and_connect
+
+        return discover_and_connect(cls, "psu", cidr=cidr, model=model, index=index, port=port, scan_timeout=scan_timeout, discover_fn=discover_fn, **kwargs)
 
     def connect(self) -> None:
         """Establish connection to the power supply.

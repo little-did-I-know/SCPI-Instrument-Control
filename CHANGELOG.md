@@ -25,6 +25,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and never a traceback. Heavy imports are lazy, so the CLI works without
   the optional extras.
 
+- **Connect without knowing the IP: `discover_and_connect()`.**
+  `Oscilloscope`, `PowerSupply`, `FunctionGenerator` and `DataLogger` gain a
+  `discover_and_connect(cidr=None, *, model=None, index=None, port=5025,
+  scan_timeout=None, **constructor_kwargs)` classmethod that scans the LAN
+  (local /24 by default) and returns a connected instance. Exactly one match
+  connects; none raises the new `InstrumentNotFoundError` (a
+  `SiglentConnectionError`) naming what was scanned and how to pass a host;
+  several raise the new `AmbiguousInstrumentError` listing each address and
+  IDN unless `model=` (case-insensitive substring) or `index=` picks one.
+  Nothing scans implicitly -- constructors and `connect()` never touch the
+  network. The discovery arguments (`cidr`, `model`, `index`, `port`,
+  `scan_timeout`) are validated before any packet is sent. The discovery code
+  moved from `scpi_control/server/discovery.py` to the core
+  `scpi_control/discovery.py` (no optional extras needed); the old import path
+  remains as an alias of the same module. Discovery now also recognises the
+  registered Keysight DAQ models and LeCroy and Tektronix oscilloscopes, which
+  it (and the web gateway's discover list) previously reported as unknown.
+
 - **`Trigger.source` warns instead of silently coercing known-bad trigger
   sources.** `ModelCapability` gains two fields --
   `unreliable_trigger_sources: FrozenSet[str]` and

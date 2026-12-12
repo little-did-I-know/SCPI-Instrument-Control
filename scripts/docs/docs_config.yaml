@@ -196,6 +196,7 @@ api:
       priority: 24
 
     - name: "server.discovery"
+      module: "discovery"
       title: "Gateway Discovery"
       description: "LAN instrument discovery"
       priority: 25

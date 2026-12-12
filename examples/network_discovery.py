@@ -8,7 +8,7 @@ cidr=None to auto-scan your local /24) to find real instruments.
 Requirements: SCPI-Instrument-Control (core install, no hardware)
 """
 
-from scpi_control.server.discovery import discover
+from scpi_control.discovery import discover
 
 
 def main():

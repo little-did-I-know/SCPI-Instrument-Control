@@ -28,7 +28,7 @@ For automated test report generation:
 __version__ = "7.3.0"
 
 from scpi_control.capabilities import ScopeCapabilities
-from scpi_control.exceptions import CommandError, SiglentConnectionError, SiglentError, SiglentTimeoutError
+from scpi_control.exceptions import AmbiguousInstrumentError, CommandError, InstrumentNotFoundError, SiglentConnectionError, SiglentError, SiglentTimeoutError
 from scpi_control.oscilloscope import Oscilloscope
 
 # Power supply support (stable as of v0.5.0)
@@ -62,6 +62,8 @@ __all__ = [
     "SiglentConnectionError",
     "SiglentTimeoutError",
     "CommandError",
+    "InstrumentNotFoundError",
+    "AmbiguousInstrumentError",
     # Power supply features
     "PowerSupply",
     "PSUCapability",

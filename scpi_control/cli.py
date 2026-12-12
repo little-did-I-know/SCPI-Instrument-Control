@@ -203,7 +203,7 @@ def _cmd_screenshot(args: argparse.Namespace) -> int:
 
 
 def _cmd_discover(args: argparse.Namespace) -> int:
-    from scpi_control.server import discovery
+    from scpi_control import discovery
 
     found = discovery.discover(cidr=args.cidr, connect_timeout=args.timeout, probe_timeout=args.timeout * 2)
     if not found:
