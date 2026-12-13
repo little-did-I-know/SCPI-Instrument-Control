@@ -103,6 +103,17 @@ def parse_ieee_block(raw_data: bytes, dtype, *, error_context: str = "") -> np.n
     return data
 
 
+def count_rail_samples(codes: np.ndarray) -> int:
+    """Count raw codes at either end of the digitiser's range (clipped signal).
+
+    A 16-bit code is allowed one 8-bit step of margin, because a front end with
+    fewer than 16 bits cannot reach the extreme values.
+    """
+    info = np.iinfo(codes.dtype)
+    step = 256 if info.bits == 16 else 1
+    return int(np.count_nonzero((codes > info.max - step) | (codes <= info.min + step)))
+
+
 class SiglentTransfer:
     """WF? DAT2 transfer with code-per-division scaling (current behavior, moved)."""
 
@@ -182,6 +193,7 @@ class SiglentTransfer:
             timebase=timebase,
             voltage_scale=voltage_scale,
             voltage_offset=voltage_offset,
+            rail_samples=count_rail_samples(voltage_data),
         )
 
     def _convert_to_voltage(self, codes: np.ndarray, voltage_scale: float, voltage_offset: float) -> np.ndarray:
@@ -333,6 +345,7 @@ class TektronixTransfer:
             record_length=len(codes),
             timebase=timebase,
             voltage_scale=voltage_scale,
+            rail_samples=count_rail_samples(codes),
         )
 
 
@@ -419,6 +432,7 @@ class LeCroyTransfer:
             record_length=len(codes),
             timebase=scope.waveform._get_timebase(),
             voltage_scale=scope.waveform._get_voltage_scale(f"C{channel}"),
+            rail_samples=count_rail_samples(codes),
         )
 
 
@@ -861,6 +875,7 @@ class ModernTransfer:
             # above and with provenance's :CHANnel:SCALe? readback.
             voltage_scale=meta["vertical_gain"] * probe_ratio,
             voltage_offset=meta["vertical_offset"] * probe_ratio,
+            rail_samples=count_rail_samples(codes),
         )
 
 

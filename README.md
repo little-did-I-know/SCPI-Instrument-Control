@@ -431,6 +431,8 @@ profile for their vendor with a logged warning.
 | `scpi idn <host>` | Print the instrument's `*IDN?` reply |
 | `scpi screenshot <host> -o scope.png` | Save the scope display (PNG needs Pillow; `.bmp` needs nothing) |
 | `scpi capture <host> --channels 1,2 -o run.npz` | Save channel waveforms (`.npz`, `.csv`, `.mat`, `.h5`) |
+| `scpi mask create <host> --voltage-tolerance 0.1 -o mask.npz` | Build a pass/fail mask from a known-good capture |
+| `scpi mask test <host> --mask mask.npz --count 100` | Test captures against it (exit status 3 on failure) |
 | `siglent-gui` | Launch the desktop application |
 | `scpi-web` | Serve the browser lab gateway |
 | `scpi-extract` | Inspect or export a saved waveform file |

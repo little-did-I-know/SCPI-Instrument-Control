@@ -75,6 +75,8 @@ class WaveformData:
         voltage_scale: Voltage scale (volts/division)
         voltage_offset: Voltage offset in volts
         provenance: Instrument settings snapshot at acquisition time (optional)
+        rail_samples: Samples at the edge of the digitiser's range, meaning the
+            signal was clipped there. Set by acquisition; 0 for data from files.
     """
 
     time: np.ndarray
@@ -86,6 +88,7 @@ class WaveformData:
     voltage_scale: Optional[float] = None
     voltage_offset: float = 0.0
     provenance: Optional[AcquisitionProvenance] = None
+    rail_samples: int = 0
 
     def __len__(self) -> int:
         """Get number of samples."""

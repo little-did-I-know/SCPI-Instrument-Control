@@ -234,3 +234,137 @@ def test_unexpected_exception_is_clean_error(capsys, monkeypatch):
     assert code == 1
     assert "kaboom" in err
     assert "Traceback" not in err
+
+
+# ---- mask ------------------------------------------------------------------
+
+
+def make_mask(tmp_path, capsys, volts="0.3"):
+    path = tmp_path / "mask.npz"
+    code, out, err = run(["mask", "create", "--mock", "--voltage-tolerance", volts, "--time-tolerance", "2e-6", "-o", str(path)], capsys)
+    assert code == 0, err
+    return path
+
+
+def test_mask_create_then_good_signal_passes(tmp_path, capsys):
+    mask = make_mask(tmp_path, capsys)
+    code, out, err = run(["mask", "test", "--mock", "--mask", str(mask), "--count", "3"], capsys)
+    assert code == 0, err
+    assert out.count("PASS") >= 3
+    assert "3/3 passed" in out
+
+
+def test_mask_failure_exits_3_reports_where_and_saves_the_capture(tmp_path, capsys):
+    mask = make_mask(tmp_path, capsys, volts="0.001")  # tighter than the mock's noise
+    failures = tmp_path / "failures"
+    code, out, err = run(["mask", "test", "--mock", "--mask", str(mask), "--count", "2", "--save-failures", str(failures)], capsys)
+    assert code == 3, err
+    # a fresh mock's first capture repeats the golden one; the second has new noise
+    assert "[1/2]: PASS" in out and "[2/2]: FAIL" in out
+    assert "from" in out and "worst" in out
+    assert "1/2 passed" in out
+    saved = list(failures.glob("*.npz"))
+    assert len(saved) == 1
+    assert len(load_waveform(saved[0]).voltage) > 100
+
+
+def test_mask_from_files_needs_no_instrument(tmp_path, capsys, monkeypatch):
+    golden = tmp_path / "golden.csv"
+    assert run(["capture", "--mock", "-o", str(golden)], capsys)[0] == 0
+    monkeypatch.setattr(cli, "_open_scope", lambda *a, **k: pytest.fail("must not connect"))
+    mask = tmp_path / "mask.npz"
+    code, out, err = run(["mask", "create", "--input", str(golden), "--voltage-tolerance", "0.1", "-o", str(mask)], capsys)
+    assert code == 0, err
+    code, out, err = run(["mask", "test", "--mask", str(mask), "--input", str(golden), str(golden)], capsys)
+    assert code == 0, err
+    assert "2/2 passed" in out
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        [],  # no source at all
+        ["--mock", "--input", "x.npz"],  # two sources
+        ["192.0.2.1", "--mock"],
+        ["--mock", "--count", "0"],
+        ["--input", "x.npz", "--count", "2"],
+        ["--mock", "--channel", "99"],
+    ],
+)
+def test_mask_test_usage_errors(extra, tmp_path, capsys):
+    mask = make_mask(tmp_path, capsys)
+    code, out, err = run(["mask", "test", "--mask", str(mask)] + extra, capsys)
+    assert code == 2
+    assert err.startswith("scpi: error:")
+
+
+@pytest.mark.parametrize("flags", [["--voltage-tolerance", "-1"], ["--voltage-tolerance", "nan"], ["--voltage-tolerance", "0.1", "--time-tolerance", "-1"]])
+def test_mask_create_bad_tolerance_writes_nothing(flags, tmp_path, capsys):
+    code, out, err = run(["mask", "create", "--mock", "-o", str(tmp_path / "m.npz")] + flags, capsys)
+    assert code == 2
+    assert "tolerance" in err
+    assert not _stray_files(tmp_path)
+
+
+def test_mask_create_requires_npz_output(tmp_path, capsys):
+    code, out, err = run(["mask", "create", "--mock", "--voltage-tolerance", "0.1", "-o", str(tmp_path / "m.csv")], capsys)
+    assert code == 2
+    assert "extension" in err
+
+
+def test_mask_without_action_is_usage_error():
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["mask"])
+    assert exc.value.code == 2
+
+
+def test_mask_missing_file_is_runtime_error_not_a_fail(tmp_path, capsys):
+    code, out, err = run(["mask", "test", "--mock", "--mask", str(tmp_path / "nope.npz")], capsys)
+    assert code == 1
+    assert err.startswith("error:")
+
+
+def test_mask_test_in_norm_mode_arms_every_capture_and_restores_the_mode(tmp_path, capsys, monkeypatch):
+    mask = make_mask(tmp_path, capsys)
+    scope = cli._open_scope(cli.build_parser().parse_args(["idn", "--mock"]))
+    scope.trigger.mode = "NORM"
+    armed = []
+    real_arm = scope.trigger_single
+    monkeypatch.setattr(scope, "trigger_single", lambda: (armed.append(1), real_arm()))
+    monkeypatch.setattr(cli, "_open_scope", lambda *a, **k: scope)
+    monkeypatch.setattr(cli, "_close", lambda s: None)
+    code, out, err = run(["mask", "test", "--mock", "--mask", str(mask), "--count", "3"], capsys)
+    assert code == 0, err
+    assert len(armed) == 3
+    assert scope.trigger.mode == "NORM"
+
+
+def test_mask_failure_is_not_lost_when_a_later_capture_breaks(tmp_path, capsys):
+    good = tmp_path / "good.csv"
+    assert run(["capture", "--mock", "-o", str(good)], capsys)[0] == 0
+    mask = tmp_path / "mask.npz"
+    assert run(["mask", "create", "--input", str(good), "--voltage-tolerance", "0.1", "-o", str(mask)], capsys)[0] == 0
+    bad = tmp_path / "bad.csv"
+    assert run(["demo", "--amplitude", "3", "-o", str(bad)], capsys)[0] == 0
+    code, out, err = run(["mask", "test", "--mask", str(mask), "--input", str(bad), str(tmp_path / "gone.csv")], capsys)
+    assert code == 3
+    assert "0/1 passed" in out and "stopped" in out
+    assert err.startswith("error:")
+
+
+@pytest.mark.parametrize("action", [["create", "--voltage-tolerance", "0.1", "-o", "m.npz"], ["test", "--mask", "m.npz"]])
+def test_mask_channel_with_input_is_usage_error(action, capsys):
+    code, out, err = run(["mask"] + action + ["--input", "a.npz", "--channel", "2"], capsys)
+    assert code == 2
+    assert "--channel" in err
+
+
+def test_mask_without_a_known_channel_requires_one(tmp_path, capsys, monkeypatch):
+    from scpi_control.mask import WaveformMask
+
+    path = tmp_path / "m.npz"
+    WaveformMask([0.0, 1.0], [0.0, 0.0], [1.0, 1.0], voltage_tolerance=0.5).save(path)
+    monkeypatch.setattr(cli, "_open_scope", lambda *a, **k: pytest.fail("must not connect"))
+    code, out, err = run(["mask", "test", "--mock", "--mask", str(path)], capsys)
+    assert code == 2
+    assert "--channel" in err

@@ -157,6 +157,7 @@ nav:
       - Comparison & Batch Reports: api/comparison.md
       - Provenance: api/provenance.md
       - SCPI CLI: api/cli.md
+      - Mask Testing: api/mask.md
       - SCPI Extract (CLI): api/scpi_extract.md
       - Measurement: api/measurement.md
       - Analysis: api/analysis.md
