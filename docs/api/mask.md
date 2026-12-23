@@ -66,7 +66,10 @@ Some captures cannot be judged. `mask test` then reports an error (status 1, or
 
 - it does not cover the whole mask, or is sampled more coarsely than it, which
   usually means the timebase, memory depth or enabled channels changed;
-- it is clipped at the edge of the screen and would otherwise pass;
+- it is clipped at the edge of the screen and would otherwise pass (clipping
+  anywhere in the capture counts, including outside the mask's time span,
+  because the position of clipped samples is not recorded);
+- it comes from a different channel than the mask was built from;
 - the scope never triggers, for example because the signal is absent.
 
 ## Limits

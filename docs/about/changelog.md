@@ -17,8 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   acquisitions (or saved waveform files) against it, exiting with status 3 if
   any fail and optionally saving the failing captures. A capture that does not
   cover the whole mask, or contains NaN or infinity, is an error rather than a
-  pass; so is one sampled more coarsely than the mask, or clipped at the edge
-  of the screen where it would otherwise pass. Verified against the mock scope
+  pass; so is one sampled more coarsely than the mask, from a different channel
+  than the mask was built from, or clipped anywhere at the edge of the screen
+  where it would otherwise pass. Verified against the mock scope
   only, not on hardware.
 - `WaveformData.rail_samples` counts samples clipped at the digitiser's limit
   on live acquisitions.

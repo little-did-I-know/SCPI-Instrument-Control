@@ -280,7 +280,11 @@ def _acquire_fresh(scope: Any, channel: int) -> Any:
 
     captured = DataCollector.from_scope(scope).capture_single([channel])
     if channel not in captured:
-        raise RuntimeError("channel {0} returned no data (is it enabled?)".format(channel))
+        # capture_single logs and swallows per-channel failures, so ask the scope
+        # why before blaming the channel setting.
+        if not getattr(scope, "channel{0}".format(channel)).enabled:
+            raise RuntimeError("channel {0} is not enabled".format(channel))
+        raise RuntimeError("channel {0} is enabled but the read failed (the cause is in the scpi_control log)".format(channel))
     return captured[channel]
 
 

@@ -368,3 +368,22 @@ def test_mask_without_a_known_channel_requires_one(tmp_path, capsys, monkeypatch
     code, out, err = run(["mask", "test", "--mock", "--mask", str(path)], capsys)
     assert code == 2
     assert "--channel" in err
+
+
+# ---- _acquire_fresh --------------------------------------------------------
+
+
+@pytest.mark.parametrize("enabled, expected", [(False, "not enabled"), (True, "read failed")])
+def test_acquire_fresh_tells_a_disabled_channel_from_a_failed_read(enabled, expected, monkeypatch):
+    from types import SimpleNamespace
+
+    from scpi_control import automation
+
+    class EmptyCollector:
+        def capture_single(self, channels):
+            return {}  # what DataCollector returns after logging and swallowing an error
+
+    monkeypatch.setattr(automation.DataCollector, "from_scope", classmethod(lambda cls, scope: EmptyCollector()))
+    scope = SimpleNamespace(channel1=SimpleNamespace(enabled=enabled))
+    with pytest.raises(RuntimeError, match=expected):
+        cli._acquire_fresh(scope, 1)

@@ -196,3 +196,29 @@ def test_loading_an_inverted_mask_is_rejected(tmp_path):
     np.savez(path, time=np.arange(3.0), lower=np.ones(3), upper=np.zeros(3), meta_json=meta)
     with pytest.raises(ValueError, match="lower"):
         WaveformMask.load(path)
+
+
+def on_channel(channel):
+    voltage = np.zeros(100)
+    voltage[50:] = 1.0
+    return wave(voltage, channel=channel)
+
+
+# ---- channels --------------------------------------------------------------
+
+
+def test_capture_from_another_channel_is_an_error_not_a_verdict():
+    mask = WaveformMask.from_waveform(step(50), voltage_tolerance=0.1, time_tolerance=2 * DT)  # channel 1
+    with pytest.raises(ValueError, match="channel 2.*channel 1"):
+        mask.test(on_channel(2))
+
+
+@pytest.mark.parametrize("name", [1, "1", "C1", "CH1"])
+def test_channel_spellings_of_the_same_channel_match(name):
+    mask = WaveformMask.from_waveform(step(50), voltage_tolerance=0.1, time_tolerance=2 * DT)
+    assert mask.test(on_channel(name)).passed
+
+
+def test_unknown_capture_channel_is_not_rejected():
+    mask = WaveformMask.from_waveform(step(50), voltage_tolerance=0.1, time_tolerance=2 * DT)
+    assert mask.test(on_channel(None)).passed

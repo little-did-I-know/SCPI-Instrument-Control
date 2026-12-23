@@ -25,6 +25,19 @@ _VERSION = 1
 _META_KEY = "meta_json"
 
 
+def _channel_number(channel: Any) -> Optional[str]:
+    """Reduce 1, "1", "C1" and "CH1" to "1"; leave names with no digits as they are."""
+    digits = "".join(ch for ch in str(channel) if ch.isdigit())
+    return digits or str(channel).strip().upper()
+
+
+def _channels_differ(mask_channel: Any, capture_channel: Any) -> bool:
+    """True only when both channels are known and name different channels."""
+    if mask_channel is None or capture_channel is None:
+        return False
+    return _channel_number(mask_channel) != _channel_number(capture_channel)
+
+
 @dataclass(frozen=True)
 class MaskResult:
     """Outcome of testing one capture against a mask.
@@ -128,11 +141,16 @@ class WaveformMask:
         Samples outside the mask's time span are ignored.
 
         Raises:
-            ValueError: If no verdict is possible: the capture is unusable, does
-                not cover the whole mask, is sampled more coarsely than it, or
-                is clipped where it would otherwise pass. None of these may
-                report a pass.
+            ValueError: If no verdict is possible: the capture is from a
+                different channel than the mask, is unusable, does not cover
+                the whole mask, is sampled more coarsely than it, or is clipped
+                where it would otherwise pass. None of these may report a pass.
+                Clipping is counted over the whole capture, not only the part
+                inside the mask, because the position of clipped samples is not
+                recorded.
         """
+        if _channels_differ(self.channel, getattr(waveform, "channel", None)):
+            raise ValueError("Capture is from channel {0} but the mask was built from channel {1}".format(getattr(waveform, "channel", None), self.channel))
         time = np.asarray(waveform.time, dtype=float)
         voltage = np.asarray(waveform.voltage, dtype=float)
         _check_trace(time, voltage, "Capture")
