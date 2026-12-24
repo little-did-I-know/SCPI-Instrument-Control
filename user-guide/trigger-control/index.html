@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2559,6 +2559,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/mask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mask Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/scpi_extract/" class="md-nav__link">
         
   
@@ -3078,10 +3106,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_30" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_31" >
         
           
-          <label class="md-nav__link" for="__nav_7_30" id="__nav_7_30_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_31" id="__nav_7_31_label" tabindex="0">
             
   
   
@@ -3099,8 +3127,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_30_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_30">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_31_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_31">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4846,7 +4874,7 @@ source:</p>
   while the source is <code>LINE</code> succeeds there but is not meaningful.</li>
 <li><strong><code>EX</code>/<code>EX5</code></strong> (external input) work on legacy and LeCroy dialects
   (<code>&lt;trig_source&gt;:TRig_LeVel</code>). Tektronix has no external-input level
-  command in the &#8536;/6 MSO manual, so <code>EX</code> has no citable form there.</li>
+  command in the 4/5/6 MSO manual, so <code>EX</code> has no citable form there.</li>
 </ul>
 <p><code>scope.capabilities.trigger_level_sources</code> reports exactly which sources
 have a documented level command for the connected dialect. Setting or
@@ -5153,7 +5181,7 @@ via the <code>scope.trigger.coupling</code> property:</p>
 strings work too. The property is dialect-aware — it works identically
 whether the connected scope speaks the legacy, modern, or LeCroy command set.
 <strong>Tektronix does not support <code>AC</code> trigger coupling</strong> (neither the TBS1000C
-nor the 2/&#8536;/6 Series MSO command set has an AC trigger-coupling token);
+nor the 2/4/5/6 Series MSO command set has an AC trigger-coupling token);
 setting it on a Tektronix-dialect scope raises <code>FeatureNotSupportedError</code>.
 Check <code>scope.capabilities.trigger_couplings</code> before setting it if you need to
 support multiple dialects. See <a href="../scpi-dialects/">SCPI Dialects</a> for how

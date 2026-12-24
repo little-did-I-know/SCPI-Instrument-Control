@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2126,6 +2126,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/mask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mask Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/scpi_extract/" class="md-nav__link">
         
   
@@ -2645,10 +2673,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_30" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_31" >
         
           
-          <label class="md-nav__link" for="__nav_7_30" id="__nav_7_30_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_31" id="__nav_7_31_label" tabindex="0">
             
   
   
@@ -2666,8 +2694,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_30_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_30">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_31_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_31">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3751,7 +3779,7 @@ Siglent legacy, Siglent modern, Tektronix, and LeCroy.</p>
 flat, LeCroy-derived commands like <code>C1:VDIV 500mV</code>, <code>TDIV</code>, and <code>PAVA?</code>.
 Newer HD-generation Siglent scopes (SDS800X HD and later) speak <strong>modern</strong>
 colon-form SCPI — <code>:CHANnel1:SCALe 0.5</code>, <code>:TIMebase:SCALe</code>, <code>:MEASure...</code>.
-<strong>Tektronix</strong> scopes (TBS1000C, 2/&#8536;/6 Series MSO) speak a headerless SCPI
+<strong>Tektronix</strong> scopes (TBS1000C, 2/4/5/6 Series MSO) speak a headerless SCPI
 dialect of their own — <code>CH1:SCAle</code>, <code>HORizontal:SCAle</code>, <code>TRIGger:A:...</code>. <strong>LeCroy</strong>
 scopes (WaveSurfer, WaveRunner) speak the MAUI remote-control command set —
 <code>C1:VDIV</code>, <code>TDIV</code>, <code>TRIG_MODE</code>.</p>
@@ -3994,17 +4022,17 @@ dialect lacks a command, calling the corresponding property or method raises
 <tr>
 <td><code>measure()</code> automated measurements</td>
 <td>legacy, modern, lecroy, tektronix (all families)</td>
-<td><strong>Modern (Siglent):</strong> uses the documented <code>:MEASure:SIMPle</code> subsystem — enables the measurement function, points it at the channel, switches the requested item on, then reads it back. Not side-effect-free: the enabled item and the simple-measurement source stay set on the instrument (and visible on its display) after the call returns; see the note below the table. <strong>Tektronix:</strong> the TBS1000C uses the <code>MEASUrement:IMMed</code> subsystem; the 2/&#8536;/6 Series MSO families have no <code>IMMed</code> subsystem and use stateful "badges" instead (<code>MEASUrement:MEAS&lt;n&gt;</code>) — see <a href="#measurement-badges">Measurement badges</a> below.</td>
+<td><strong>Modern (Siglent):</strong> uses the documented <code>:MEASure:SIMPle</code> subsystem — enables the measurement function, points it at the channel, switches the requested item on, then reads it back. Not side-effect-free: the enabled item and the simple-measurement source stay set on the instrument (and visible on its display) after the call returns; see the note below the table. <strong>Tektronix:</strong> the TBS1000C uses the <code>MEASUrement:IMMed</code> subsystem; the 2/4/5/6 Series MSO families have no <code>IMMed</code> subsystem and use stateful "badges" instead (<code>MEASUrement:MEAS&lt;n&gt;</code>) — see <a href="#measurement-badges">Measurement badges</a> below.</td>
 </tr>
 <tr>
 <td>Badge measurement types <code>CMEAN</code>, <code>CRMS</code></td>
-<td>not available on badge families (2/&#8536;/6 Series MSO)</td>
-<td>Both raise <code>FeatureNotSupportedError</code>. <code>CMEAN</code>: neither manual's <code>MEASUrement:MEAS&lt;x&gt;:TYPe</code> argument list (MSO2 PM 077-1776-07 p.2-468; &#8536;/6 PM 077-1305-11 p.2-702) lists a cycle-mean badge token. <code>CRMS</code>: the badge vocabulary's <code>ACRMS</code> is AC-coupled RMS, a different measurement than cycle RMS — mapping it would misrepresent what's measured. <strong><code>TOP</code> and <code>BASE</code> are supported</strong> on badge families (both manuals list <code>TOP</code>/<code>BASE</code> tokens; see the model table above) — they are not a gap.</td>
+<td>not available on badge families (2/4/5/6 Series MSO)</td>
+<td>Both raise <code>FeatureNotSupportedError</code>. <code>CMEAN</code>: neither manual's <code>MEASUrement:MEAS&lt;x&gt;:TYPe</code> argument list (MSO2 PM 077-1776-07 p.2-468; 4/5/6 PM 077-1305-11 p.2-702) lists a cycle-mean badge token. <code>CRMS</code>: the badge vocabulary's <code>ACRMS</code> is AC-coupled RMS, a different measurement than cycle RMS — mapping it would misrepresent what's measured. <strong><code>TOP</code> and <code>BASE</code> are supported</strong> on badge families (both manuals list <code>TOP</code>/<code>BASE</code> tokens; see the model table above) — they are not a gap.</td>
 </tr>
 <tr>
 <td><code>LINE</code> trigger source</td>
 <td>not available on the <code>tektronix</code> dialect (gated for all families)</td>
-<td>TBS1000C (PM 077-1691-01 p.152) and the &#8536;/6 Series (PM 077-1305-11 p.2-1406) both support a <code>LINE</code> edge-trigger source; only the 2 Series MSO (PM 077-1776-07 p.2-663) lacks it. That divergence runs <em>inside</em> the shared <code>tek_mso</code> variant (2 Series vs. &#8536;/6), which the current <code>channel_token(dialect, source)</code> signature — it branches on dialect only — cannot express, so <code>LINE</code> is gated dialect-wide rather than risk sending a token the 2 Series would reject. A deliberate, conservative gap; adding <code>LINE</code> for the families that do have it is a follow-up (needs a <code>tek_mso</code> split or a per-model capability flag). <code>EX</code> passes through as <code>AUX</code> (the SCPI short form of <code>AUXiliary</code>, present on every Tek family); <code>EX5</code> has no token on any Tek family and is also gated.</td>
+<td>TBS1000C (PM 077-1691-01 p.152) and the 4/5/6 Series (PM 077-1305-11 p.2-1406) both support a <code>LINE</code> edge-trigger source; only the 2 Series MSO (PM 077-1776-07 p.2-663) lacks it. That divergence runs <em>inside</em> the shared <code>tek_mso</code> variant (2 Series vs. 4/5/6), which the current <code>channel_token(dialect, source)</code> signature — it branches on dialect only — cannot express, so <code>LINE</code> is gated dialect-wide rather than risk sending a token the 2 Series would reject. A deliberate, conservative gap; adding <code>LINE</code> for the families that do have it is a follow-up (needs a <code>tek_mso</code> split or a per-model capability flag). <code>EX</code> passes through as <code>AUX</code> (the SCPI short form of <code>AUXiliary</code>, present on every Tek family); <code>EX5</code> has no token on any Tek family and is also gated.</td>
 </tr>
 <tr>
 <td>Waveform transfer bit depth</td>
@@ -4038,11 +4066,11 @@ configured yourself from the front panel. Enabled items accumulate across
 repeated calls rather than being switched off. The web gateway streams these
 values the same way it does for every other dialect.</p>
 <h2 id="measurement-badges">Measurement badges<a class="headerlink" href="#measurement-badges" title="Permanent link">&para;</a></h2>
-<p>The 2/&#8536;/6 Series MSO families have no <code>MEASUrement:IMMed</code> subsystem. A
+<p>The 2/4/5/6 Series MSO families have no <code>MEASUrement:IMMed</code> subsystem. A
 measurement is a stateful "badge" — added to the instrument, configured with
 a type and source, then read — verified against both manuals: MSO2 PM
 077-1776-07 (<code>ADDNew</code> p.2-395, <code>TYPe</code> p.2-468, <code>SOUrce</code> p.2-464, <code>RESUlts</code>
-p.2-462, <code>DELete</code> p.2-405, <code>LIST</code> p.2-411) and &#8536;/6 PM 077-1305-11 (<code>ADDNew</code>
+p.2-462, <code>DELete</code> p.2-405, <code>LIST</code> p.2-411) and 4/5/6 PM 077-1305-11 (<code>ADDNew</code>
 p.2-561, <code>TYPe</code> p.2-702, <code>SOUrce</code> p.2-694, <code>RESUlts</code> p.2-690, <code>DELete</code>
 p.2-581, <code>LIST</code> p.2-592). <code>scope.measurement.measure(mtype, channel)</code> hides
 this lifecycle behind the same call used on every other dialect:</p>
@@ -4063,7 +4091,7 @@ this lifecycle behind the same call used on every other dialect:</p>
   on the instrument, and only ever allocates around them — badges you added
   yourself, from the front panel or another client, are never reused or
   deleted. (An empty list answers <code>NONE</code>; that's documented explicitly in
-  the MSO2 manual, p.2-411 — the &#8536;/6 manual doesn't call out the empty
+  the MSO2 manual, p.2-411 — the 4/5/6 manual doesn't call out the empty
   case, though nothing suggests it behaves differently.)</li>
 <li><strong>Cleanup is scoped to what this session created.</strong> <code>disconnect()</code> deletes
   (<code>MEASUrement:DELete "MEAS{n}"</code>) only the badges this library allocated;
@@ -4117,7 +4145,7 @@ committed to this repo — consult the vendor for the current version:</p>
   077-1691-01) — <a href="https://www.tek.com/">tek.com</a></li>
 <li><em>Tektronix 2 Series MSO Programmer Manual</em> (Tektronix part number
   077-1776-07) — <a href="https://www.tek.com/">tek.com</a></li>
-<li><em>&#8536;/6 Series MSO, 6 Series LPD Programmer Manual</em> (Tektronix part number
+<li><em>4/5/6 Series MSO, 6 Series LPD Programmer Manual</em> (Tektronix part number
   077-1305-11) — <a href="https://www.tek.com/">tek.com</a>, covering the MSO44, MSO46,
   MSO54, MSO56, MSO58, MSO58LP, and MSO64</li>
 <li><em>Teledyne LeCroy MAUI Oscilloscopes Remote Control and Automation Manual</em> —

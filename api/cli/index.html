@@ -18,14 +18,14 @@
         <link rel="prev" href="../provenance/">
       
       
-        <link rel="next" href="../scpi_extract/">
+        <link rel="next" href="../mask/">
       
       
         
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2071,6 +2071,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../mask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mask Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../scpi_extract/" class="md-nav__link">
         
   
@@ -2593,10 +2621,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_30" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_31" >
         
           
-          <label class="md-nav__link" for="__nav_7_30" id="__nav_7_30_label" tabindex="">
+          <label class="md-nav__link" for="__nav_7_31" id="__nav_7_31_label" tabindex="">
             
   
   
@@ -2614,8 +2642,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_30_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7_30">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_31_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_31">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3644,6 +3672,8 @@ equivalent.</p>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>scpi idn &lt;host&gt; | --mock [--timeout S]
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>scpi screenshot &lt;host&gt; | --mock [-o FILE.png|FILE.bmp]
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>scpi capture &lt;host&gt; | --mock --channels 1,2 -o FILE.npz|.csv|.mat|.h5
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>scpi mask create &lt;host&gt; | --mock | --input FILE --voltage-tolerance V [--time-tolerance S] -o MASK.npz
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>scpi mask test &lt;host&gt; | --mock | --input FILE... --mask MASK.npz [--count N] [--save-failures DIR]
 </span></code></pre></div>
 <ul>
 <li><code>demo</code> needs no hardware: it opens the mock scope, captures a synthesized
@@ -3653,8 +3683,10 @@ equivalent.</p>
   name.</li>
 <li><code>screenshot</code> saves PNG when Pillow is installed; <code>.bmp</code> is the scope's raw
   image and needs nothing extra.</li>
+<li><code>mask</code> does pass/fail testing against a golden trace; see
+  <a href="../mask/">Mask testing</a>.</li>
 <li>Errors go to stderr as <code>error: ...</code>; exit status 2 means bad arguments,
-  1 a runtime failure.</li>
+  1 a runtime failure. <code>mask test</code> adds 3: a capture failed the mask.</li>
 </ul>
 
 
@@ -3674,8 +3706,12 @@ scpi discover                              # list instruments on the local /24
 scpi idn 192.168.1.207                     # print *IDN?
 scpi screenshot 192.168.1.207 -o scope.png
 scpi capture 192.168.1.207 --channels 1,2 -o run.npz
-scpi capture --mock --channels 1 -o run.csv</p>
-        <p>Heavy dependencies (matplotlib, Pillow, h5py, the mock/server packages) are
+scpi capture --mock --channels 1 -o run.csv
+scpi mask create 192.168.1.207 --voltage-tolerance 0.1 --time-tolerance 2e-6 -o mask.npz
+scpi mask test 192.168.1.207 --mask mask.npz --count 100 --save-failures bad/</p>
+        <p>"mask test" exits 0 if every capture passed and 3 if any failed, so a script can
+tell a bad signal from a broken run (1) or a bad command line (2).</p>
+<p>Heavy dependencies (matplotlib, Pillow, h5py, the mock/server packages) are
 imported lazily, inside the subcommand that needs them.</p>
 
 
