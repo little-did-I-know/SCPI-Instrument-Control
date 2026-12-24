@@ -108,4 +108,5 @@ def test_the_canonical_field_set_is_exactly_the_shared_core():
         "voltage_scale",
         "voltage_offset",
         "provenance",
+        "rail_samples",
     ]

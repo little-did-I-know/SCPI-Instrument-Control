@@ -7,6 +7,11 @@ Examples:
     scpi screenshot 192.168.1.207 -o scope.png
     scpi capture 192.168.1.207 --channels 1,2 -o run.npz
     scpi capture --mock --channels 1 -o run.csv
+    scpi mask create 192.168.1.207 --voltage-tolerance 0.1 --time-tolerance 2e-6 -o mask.npz
+    scpi mask test 192.168.1.207 --mask mask.npz --count 100 --save-failures bad/
+
+"mask test" exits 0 if every capture passed and 3 if any failed, so a script can
+tell a bad signal from a broken run (1) or a bad command line (2).
 
 Heavy dependencies (matplotlib, Pillow, h5py, the mock/server packages) are
 imported lazily, inside the subcommand that needs them.
@@ -15,9 +20,10 @@ imported lazily, inside the subcommand that needs them.
 import argparse
 import re
 import sys
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Iterator, List, Optional, Sequence, Tuple
 
 MOCK_IDN = "Siglent Technologies,SDS1104X-E,MOCK0001,1.0.0.0"
 DEFAULT_TIMEOUT = 5.0
@@ -29,6 +35,9 @@ DEMO_TIMEBASE = 500e-6
 DEMO_SIGNALS = ("sine", "square", "triangle", "ramp")
 WAVEFORM_EXTENSIONS = (".npz", ".csv", ".mat", ".h5", ".hdf5")
 SCREENSHOT_EXTENSIONS = (".png", ".bmp")
+
+EXIT_MASK_FAILED = 3
+MAX_LISTED_INTERVALS = 5
 
 _HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:%\[\]-]*$")
 
@@ -237,6 +246,173 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---- mask testing ----------------------------------------------------------
+
+
+@contextmanager
+def _armed_scope(args: argparse.Namespace, channel: int) -> Iterator[Any]:
+    """Open the scope for single-shot captures, restoring its trigger mode afterwards.
+
+    NORMAL mode re-arms on its own, so a read there cannot prove the data is new.
+    Switching to SINGLE makes every capture wait for its own acquisition.
+    """
+    scope = _open_scope(args, (channel,))
+    try:
+        mode = scope.trigger.mode
+        if mode == "NORM":
+            scope.trigger.mode = "SINGLE"
+        try:
+            yield scope
+        finally:
+            if mode in ("AUTO", "NORM"):
+                try:
+                    scope.run()
+                    scope.trigger.mode = mode
+                except Exception as exc:  # never mask the test result
+                    print("warning: could not restore trigger mode {0}: {1}".format(mode, exc), file=sys.stderr)
+    finally:
+        _close(scope)
+
+
+def _acquire_fresh(scope: Any, channel: int) -> Any:
+    """Arm, wait and read one capture, so the same acquisition is never judged twice."""
+    from scpi_control.automation import DataCollector
+
+    captured = DataCollector.from_scope(scope).capture_single([channel])
+    if channel not in captured:
+        # capture_single logs and swallows per-channel failures, so ask the scope
+        # why before blaming the channel setting.
+        if not getattr(scope, "channel{0}".format(channel)).enabled:
+            raise RuntimeError("channel {0} is not enabled".format(channel))
+        raise RuntimeError("channel {0} is enabled but the read failed (the cause is in the scpi_control log)".format(channel))
+    return captured[channel]
+
+
+def _cmd_mask_create(args: argparse.Namespace) -> int:
+    from scpi_control.mask import WaveformMask
+
+    if args.input:
+        from scpi_control.waveform_io import load_waveform
+
+        reference = load_waveform(args.input)
+    else:
+        channel = args.channel_number or 1
+        with _armed_scope(args, channel) as scope:
+            reference = _acquire_fresh(scope, channel)
+    mask = WaveformMask.from_waveform(reference, args.voltage_tolerance, args.time_tolerance)
+    mask.save(args.output)
+    print("Saved mask to {0} ({1} points, +/-{2:g} V, +/-{3:g} s)".format(args.output, len(mask.time), mask.voltage_tolerance, mask.time_tolerance))
+    return 0
+
+
+def _print_verdict(label: str, result: Any) -> None:
+    if result.passed:
+        print("{0}: PASS".format(label))
+        return
+    print(
+        "{0}: FAIL  {1} of {2} samples outside, worst {3:.4g} V beyond the limit at {4:.6g} s".format(label, result.violation_count, result.samples_tested, result.worst_excursion, result.worst_time)
+    )
+    for start, end in result.intervals[:MAX_LISTED_INTERVALS]:
+        print("    from {0:.6g} s to {1:.6g} s".format(start, end))
+    if len(result.intervals) > MAX_LISTED_INTERVALS:
+        print("    ... and {0} more".format(len(result.intervals) - MAX_LISTED_INTERVALS))
+
+
+def _test_files(mask: Any, paths: Sequence[str]) -> Iterator[Tuple[str, Any, Optional[Callable[[], None]]]]:
+    from scpi_control.waveform_io import load_waveform
+
+    for path in paths:
+        yield path, mask.test(load_waveform(path)), None
+
+
+def _test_instrument(mask: Any, args: argparse.Namespace) -> Iterator[Tuple[str, Any, Optional[Callable[[], None]]]]:
+    """Yield (label, result, save) per fresh capture; save is None unless it should be kept."""
+    channel = args.channel_number
+    failure_dir = Path(args.save_failures) if args.save_failures else None
+    if failure_dir:
+        failure_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    with _armed_scope(args, channel) as scope:
+        for index in range(1, args.count + 1):
+            waveform = _acquire_fresh(scope, channel)
+            result = mask.test(waveform)
+            save = None
+            if failure_dir and not result.passed:
+                target = failure_dir / "fail_{0}_{1:04d}.npz".format(stamp, index)
+
+                def save(waveform: Any = waveform, target: Path = target) -> None:
+                    scope.waveform.save_waveform(waveform, str(target))
+                    print("    saved {0}".format(target))
+
+            yield "[{0}/{1}]".format(index, args.count), result, save
+
+
+def _cmd_mask_test(args: argparse.Namespace) -> int:
+    from scpi_control.mask import WaveformMask
+
+    mask = WaveformMask.load(args.mask)  # before connecting: fail fast
+    if args.input:
+        total, outcomes = len(args.input), _test_files(mask, args.input)
+    else:
+        if args.channel_number is None:
+            args.channel_number = _mask_channel(mask)
+        total, outcomes = args.count, _test_instrument(mask, args)
+
+    tested = passed = 0
+    try:
+        for label, result, save in outcomes:
+            tested += 1
+            passed += result.passed
+            _print_verdict(label, result)
+            if save:
+                save()  # as it happens, so an interrupted run keeps its evidence
+    except Exception as exc:
+        if passed == tested:
+            raise
+        # A failure already seen must not turn into "the run broke".
+        print("error: {0}".format(exc), file=sys.stderr)
+        print("{0}/{1} passed (run stopped early, {2} planned)".format(passed, tested, total))
+        return EXIT_MASK_FAILED
+    print("{0}/{1} passed".format(passed, total))
+    return 0 if passed == total else EXIT_MASK_FAILED
+
+
+def _mask_channel(mask: Any) -> int:
+    text = str(mask.channel).upper().lstrip("C")
+    if not (text.isdigit() and 1 <= int(text) <= MAX_CHANNEL):
+        raise UsageError("this mask does not record a channel; pass --channel")
+    return int(text)
+
+
+def _validate_mask(args: argparse.Namespace) -> None:
+    sources = sum((args.host is not None, args.mock, bool(args.input)))
+    if sources != 1:
+        raise UsageError("give exactly one of a host, --mock or --input")
+    if not args.input:
+        _check_host(args)
+    args.channel_number = None
+    if args.input and args.channel is not None:
+        raise UsageError("--channel selects an instrument channel; it does not apply to --input")
+    if args.channel is not None:
+        channels = _parse_channels(args.channel)
+        if len(channels) != 1:
+            raise UsageError("--channel takes a single channel number")
+        args.channel_number = channels[0]
+
+    if args.action == "create":
+        for name in ("voltage_tolerance", "time_tolerance"):
+            value = getattr(args, name)
+            if not 0 <= value < float("inf"):  # also rejects nan
+                raise UsageError("--{0} must be a finite number >= 0".format(name.replace("_", "-")))
+        _check_output(Path(args.output), (".npz",))
+        return
+    if args.count < 1:
+        raise UsageError("--count must be at least 1")
+    if args.input and (args.count != 1 or args.save_failures):
+        raise UsageError("--count and --save-failures need an instrument, not --input")
+
+
 # ---- parser ----------------------------------------------------------------
 
 
@@ -276,10 +452,33 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--channels", default="1", help="comma-separated channel numbers (default: %(default)s)")
     p.add_argument("-o", "--output", required=True, help="output file (.npz/.csv/.mat/.h5); with several channels, _chN is added to the name")
     p.set_defaults(func=_cmd_capture)
+
+    p = sub.add_parser("mask", help="pass/fail captures against a golden trace")
+    actions = p.add_subparsers(dest="action", metavar="ACTION", required=True)
+
+    p = actions.add_parser("create", help="build a mask from a known-good capture")
+    _add_target(p)
+    p.add_argument("--input", help="build from a saved waveform file instead of an instrument")
+    p.add_argument("--channel", help="channel to capture (default: 1)")
+    p.add_argument("--voltage-tolerance", type=float, required=True, help="volts allowed above and below the golden trace")
+    p.add_argument("--time-tolerance", type=float, default=0.0, help="seconds an edge may move (default: %(default)s)")
+    p.add_argument("-o", "--output", required=True, help="mask file to write (.npz)")
+    p.set_defaults(func=_cmd_mask_create)
+
+    p = actions.add_parser("test", help="test captures against a mask; exit status 3 if any fail")
+    _add_target(p)
+    p.add_argument("--mask", required=True, help="mask file from 'mask create'")
+    p.add_argument("--input", nargs="+", help="test saved waveform files instead of an instrument")
+    p.add_argument("--channel", help="channel to capture (default: the mask's channel)")
+    p.add_argument("--count", type=int, default=1, help="number of captures to test (default: %(default)s)")
+    p.add_argument("--save-failures", metavar="DIR", help="save each failing capture into DIR")
+    p.set_defaults(func=_cmd_mask_test)
     return parser
 
 
 def _validate(args: argparse.Namespace) -> None:
+    if args.command == "mask":
+        _validate_mask(args)
     if args.command in ("idn", "screenshot", "capture"):
         _check_host(args)
     if args.command == "capture":

@@ -93,6 +93,7 @@ def test_field_order_is_the_library_core_then_report_concerns():
         "voltage_scale",
         "voltage_offset",
         "provenance",
+        "rail_samples",
         "probe_ratio",
         "coupling",
         "source_file",
